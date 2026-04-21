@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Self-Healing Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0b1220; color:#f8fafc; margin:0; }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .title { font-size:32px; margin-bottom:8px; }
+    .sub { color:#94a3b8; margin-bottom:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:16px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,.25); }
+    .label { color:#94a3b8; font-size:13px; margin-bottom:10px; }
+    .value { font-size:28px; font-weight:700; }
+    .status-ok { color:#22c55e; }
+    table { width:100%; border-collapse:collapse; background:#111827; border-radius:16px; overflow:hidden; }
+    th, td { padding:12px; border-bottom:1px solid #1f2937; text-align:left; font-size:14px; }
+    th { color:#94a3b8; background:#0f172a; }
+    .pill { padding:4px 10px; border-radius:999px; font-size:12px; background:#1e293b; display:inline-block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">Autonomous Multi-Cloud Self-Healing Platform</div>
+    <div class="sub">Local MVP dashboard for alerts, incidents, remediation, and cloud health.</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Backend health</div>
+        <div class="value status-ok">{{ health.status }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Total incidents</div>
+        <div class="value">{{ summary.total_incidents }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Successful remediations</div>
+        <div class="value">{{ summary.successful_remediations }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Skipped by cooldown</div>
+        <div class="value">{{ summary.skipped_remediations }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="label">Incidents by cloud</div>
+      {% if summary.by_cloud %}
+        {% for cloud, count in summary.by_cloud.items() %}
+          <span class="pill">{{ cloud }}: {{ count }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="pill">No incidents yet</span>
+      {% endif %}
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cloud</th>
+          <th>Service</th>
+          <th>Metric</th>
+          <th>Status</th>
+          <th>Action</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incident in incidents %}
+        <tr>
+          <td>{{ incident.id }}</td>
+          <td>{{ incident.cloud }}</td>
+          <td>{{ incident.service }}</td>
+          <td>{{ incident.metric }}</td>
+          <td>{{ incident.status }}</td>
+          <td>{{ incident.remediation_action }}</td>
+          <td>{{ incident.remediation_status }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7">No incidents recorded yet. Send a test alert to see data here.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

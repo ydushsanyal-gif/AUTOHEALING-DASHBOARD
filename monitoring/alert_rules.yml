@@ -1,0 +1,11 @@
+groups:
+  - name: selfheal-demo-rules
+    rules:
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Backend service is down
+          description: FastAPI backend has been unreachable for 1 minute.

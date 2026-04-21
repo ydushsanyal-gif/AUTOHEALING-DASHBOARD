@@ -1,0 +1,62 @@
+services:
+  backend:
+    build: ./backend
+    container_name: selfheal-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+
+  dashboard:
+    build: ./dashboard
+    container_name: selfheal-dashboard
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:15
+    container_name: selfheal-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: selfheal
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: selfheal-redis
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    image: prom/prometheus
+    container_name: selfheal-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: selfheal-alertmanager
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"
+
+volumes:
+  postgres_data:
